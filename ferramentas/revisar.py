@@ -12,6 +12,8 @@ Cada subcomando existe porque pegou um defeito real num vídeo real.
   grade   <imagem>                              quadro com grade numerada (medir toques e campos)
   cor     <imagem> --rgb r,g,b                  caixa dos pixels de uma cor (alvo do fio na logo)
   juntar  <imagens...> --saida X.png            junta PNGs lado a lado para revisar de uma vez
+  parados <video> [--limiar 0.35] [--cta 2.5]   tempo congelado (trecho sem movimento) e quadro escuro isolado
+                                                (técnica do motion-video-kit, echris6, MIT; reescrita)
 
 Precisa de ffmpeg/ffprobe no PATH e de Pillow.
 """
@@ -223,6 +225,68 @@ def cmd_juntar(a):
     print(a.saida)
 
 
+# --------------------------------------------------------------------- parados
+def _yavg_por_quadro(video, filtro):
+    """Roda o ffmpeg com signalstats e devolve [(t, yavg)] na ordem dos quadros."""
+    r = rodar(["ffmpeg", "-hide_banner", "-i", video, "-vf",
+               filtro + ",signalstats,metadata=print:key=lavfi.signalstats.YAVG", "-an", "-f", "null", "-"])
+    pares, t = [], None
+    for linha in r.stderr.splitlines():
+        m = re.search(r"pts_time:([0-9.]+)", linha)
+        if m:
+            t = float(m.group(1))
+            continue
+        m = re.search(r"YAVG=([0-9.]+)", linha)
+        if m and t is not None:
+            pares.append((t, float(m.group(1))))
+            t = None
+    return pares
+
+
+def cmd_parados(a):
+    """Tempo congelado: diferença de luma entre amostras seguidas (10 por s) abaixo do limiar.
+    Régua: no máximo ~1 s parado a cada 30 s e nenhum trecho acima de 0,6 s, exceto o cartão final.
+    Quadro escuro isolado: um quadro, na taxa nativa, muito mais escuro que os vizinhos (clarão ao contrário)."""
+    dur = duracao(a.video)
+    passo = 1 / a.fps
+    difs = _yavg_por_quadro(a.video, f"fps={a.fps:g},scale=320:-1,format=gray,tblend=all_mode=difference")
+    trechos, ini, ult = [], None, None
+    for t, d in difs:
+        if d < a.limiar:
+            ini = t if ini is None else ini
+            ult = t
+        elif ini is not None:
+            trechos.append((ini - passo, ult)); ini = None
+    if ini is not None:
+        trechos.append((ini - passo, ult))
+    if len(difs) < dur * a.fps * 0.5:
+        sys.exit(f"leitura incompleta do ffmpeg ({len(difs)} amostras para {dur:.1f} s)")
+    corpo = [(i, f) for i, f in trechos if i < dur - a.cta]
+    total = sum(f - i for i, f in corpo)
+    teto = dur / 30
+    print(f"{a.video}\n  duração {dur:.2f} s · parado fora do cartão final {total:.1f} s (teto ~{teto:.1f} s) · limiar {a.limiar}")
+    longos = []
+    for i, f in trechos:
+        n = f - i
+        no_cta = (i, f) not in corpo
+        marca = ""
+        if n > 0.6 and not no_cta:
+            marca = "  << acima de 0,6 s"; longos.append((i, f))
+        elif no_cta:
+            marca = "  (cartão final)"
+        if n >= 0.3:
+            print(f"  {max(i, 0):6.1f} a {f:6.1f} s  ({n:.1f} s){marca}")
+    luz = _yavg_por_quadro(a.video, "scale=160:-1,format=gray")
+    escuros = [luz[k][0] for k in range(1, len(luz) - 1)
+               if luz[k][1] < 24 and luz[k - 1][1] > luz[k][1] + 30 and luz[k + 1][1] > luz[k][1] + 30]
+    for t in escuros:
+        print(f"  quadro escuro isolado em {t:.3f} s  << conferir")
+    alertas = (["parado acima do teto"] if total > teto else []) + \
+              ([f"{len(longos)} trecho(s) acima de 0,6 s fora do cartão final"] if longos else []) + \
+              ([f"{len(escuros)} quadro(s) escuro(s) isolado(s)"] if escuros else [])
+    print("  ALERTA: " + "; ".join(alertas) if alertas else "  ok")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="cmd", required=True)
@@ -245,9 +309,11 @@ def main():
     x = s.add_parser("cor"); x.add_argument("imagem"); x.add_argument("--rgb", required=True); x.add_argument("--tol", type=int, default=90)
     x = s.add_parser("juntar"); x.add_argument("imagens", nargs="+"); x.add_argument("--largura", type=int, default=300)
     x.add_argument("--saida", required=True)
+    x = s.add_parser("parados"); x.add_argument("video"); x.add_argument("--limiar", type=float, default=0.35)
+    x.add_argument("--fps", type=float, default=10); x.add_argument("--cta", type=float, default=2.5)
     a = p.parse_args()
     {"specs": cmd_specs, "folha": cmd_folha, "volume": cmd_volume, "recorte": cmd_recorte, "vaos": cmd_vaos,
-     "pixel": cmd_pixel, "grade": cmd_grade, "cor": cmd_cor, "juntar": cmd_juntar}[a.cmd](a)
+     "pixel": cmd_pixel, "grade": cmd_grade, "cor": cmd_cor, "juntar": cmd_juntar, "parados": cmd_parados}[a.cmd](a)
 
 
 if __name__ == "__main__":

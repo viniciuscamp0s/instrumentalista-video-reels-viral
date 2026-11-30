@@ -59,7 +59,22 @@ Confira no site ou app no ar se a gravação ainda bate com o que existe hoje.
 
 - **3 primeiros segundos prendem.** Pancada visual e sonora no gancho, nunca título parado.
 - **Cada movimento importante tem o seu som.** Sem som, a animação parece apresentação de slides.
-- **Leitura:** cada texto fica na tela pelo menos ~0,3 s por palavra mais meio segundo.
+- **Toda ação produz um resultado visível.** O toque gera o estado, a varredura gera o achado, o destaque acende o
+  número. Animação que não causa nada é enfeite.
+- **Velocidade muda, nunca deriva constante.** Chega devagar para ser lida, sai rápido. Um movimento principal por
+  vez, com os de apoio em escada e o detalhe fino por cima, sobrepostos: nunca o quadro inteiro parando e começando
+  junto a cada batida.
+- **O destaque enche o quadro.** No momento de destaque a peça principal ocupa de 60% a 85% da área útil; no máximo
+  2 alvos de leitura ao mesmo tempo. Varie o tipo de composição entre cenas (macro, aberto, de cima, tela de perto,
+  tipografia de impacto).
+- **Título sai antes do deslize e o novo entra depois.** Senão os dois se emendam numa palavra só no meio da troca.
+  Mesma direção de deslize e mesma posição de título numa sequência de cenas parecidas.
+- **O quadro 0 já é composição pronta**, nunca palavra entrando pela metade.
+- **Leitura:** cada texto fica na tela pelo menos ~0,3 s por palavra mais meio segundo. Se o efeito come o tempo de
+  leitura, estique a cena, nunca a pressa.
+- *(Os cinco primeiros itens vêm da gramática de motion do
+  [motion-video-kit](https://github.com/echris6/motion-video-kit), MIT, destilada de 28 filmes de lançamento. O "corte
+  seco funciona quando a direção casa", de lá, não entrou: aqui as viradas são sempre com transição.)*
 - **Viradas de cena na grade da batida** (0,5 s a 120 bpm).
 - **Faixas seguras:** nada importante onde a interface do Reels cobre (`--guia` desenha as faixas).
 - **Logo oficial, nunca redesenhada**, e o fecho termina nela com a ação final (botão, endereço exato).

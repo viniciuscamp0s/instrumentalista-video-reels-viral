@@ -13,10 +13,46 @@
 | `python ferramentas/revisar.py folha final.mp4 --fps 8 --de 10 --ate 14` | instante exato de um trecho |
 | `python ferramentas/revisar.py volume final.mp4 --passo 0.5` | volume a cada meio segundo, integrado, pico e alertas |
 | `python ferramentas/revisar.py recorte final.mp4 --t 12.3 --caixa 0,800,1080,1100` | ampliar um pedaço (dado pessoal borrado?) |
+| `python ferramentas/revisar.py parados final.mp4` | tempo congelado (trecho sem movimento) e quadro escuro solto numa troca de cena |
 | `python ferramentas/revisar.py grade quadro.png` | grade numerada para medir posição de toque, texto, borrão |
 
 No template de motion: `node render.mjs --quadros 1,5.2,11` (PNGs soltos) e `--guia` (desenha as faixas que a
 interface do Reels cobre).
+
+`parados` mede o que o olho não pega numa folha de 1 quadro por segundo: trecho sem movimento (no máximo ~1 s
+parado a cada 30 s, nenhum acima de 0,6 s fora do cartão final) e um quadro solto muito mais escuro que os vizinhos
+(piscada preta numa troca de cena). Num caso real do motion-video-kit, 10 de 36 s estavam congelados e nenhuma
+conferência de quem construiu acusou. Ajustes: `--limiar` (sensibilidade, padrão 0.35), `--cta` (segundos do cartão
+final que podem ficar parados, padrão 2.5).
+
+## Juiz independente, antes de mostrar a quem aprova
+
+Quem construiu não julga o próprio vídeo. Depois das conferências acima, um **subagente novo** (um modelo que lê
+imagem; nunca a mesma sessão que construiu) recebe só:
+
+- o caminho do MP4 (ele extrai os quadros sozinho, nunca os que você escolheu);
+- o pedido e as palavras de quem pediu, literais, e a régua da marca (texto aprovado, logo, cores);
+- o relatório do juiz anterior, quando for rodada de verificação.
+
+Nunca recebe o seu raciocínio nem a lista do que você acha que consertou. Prompt-base:
+
+```
+Você é juiz independente de um vídeo em motion; você NÃO o construiu. Julgue pixels e áudio medidos, não intenção.
+Vídeo: <caminho> (<duração> s, 1080x1920). Pedido e palavras de quem pediu: <literal>. Régua da marca: <texto, logo, cores>.
+Método: python ferramentas/revisar.py folha <vídeo> --fps 5, mais folhas a 30 fps de 0,5 s em volta de cada troca
+de cena (<tempos>); revisar.py parados e revisar.py volume.
+Procure: texto sobre texto em QUALQUER quadro de transição (não só nos assentados); título que se emenda com outro no
+deslize; rótulo que contradiz o número; quadro 0 que não é composição pronta; área morta; peça que ocupa menos de
+60% do quadro no momento de destaque; mais de 2 alvos de leitura ao mesmo tempo; som que não cai no evento da tela.
+Relatório (até 500 palavras): defeitos por gravidade, com tempo e região da tela; as 3 correções de maior valor.
+<Na verificação:> para cada item do relatório anterior: CORRIGIDO / PARCIAL / AINDA LÁ, mais os defeitos novos;
+feche com ENTREGAR ou MAIS UMA PASSADA (no máximo 3 correções).
+```
+
+Pare de rodar quando o juiz disser ENTREGAR, quando o que sobra é cosmético ou sub-quadro, ou quando quem aprova
+mandar parar; nunca por número fixo de rodadas. Correção costuma criar defeito novo, por isso a verificação é sempre
+um juiz novo. *(Método "Gauntlet" do [motion-video-kit](https://github.com/echris6/motion-video-kit), MIT, reescrito
+com as ferramentas deste repositório.)*
 
 ## Checklist antes de dizer pronto
 
@@ -31,6 +67,7 @@ interface do Reels cobre).
 - [ ] Volume: ~-14 LUFS, pico < -1 dBTP, começo não mudo, fim não despenca.
 - [ ] Fala aberta sem música por cima; música só livre ou da biblioteca da plataforma.
 - [ ] Ouviu o fim do arquivo.
+- [ ] Sem tempo congelado nem quadro escuro solto (`revisar.py parados`); em motion, juiz independente com ENTREGAR.
 - [ ] Specs: 1080×1920, 30 fps, áudio presente, duração dentro do limite do canal.
 - [ ] Áudio recodificado antes do envio.
 - [ ] Os itens de [`05-erros-que-ja-cometemos.md`](05-erros-que-ja-cometemos.md) que se aplicam a este formato.
