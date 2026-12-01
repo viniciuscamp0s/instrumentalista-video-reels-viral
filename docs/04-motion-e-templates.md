@@ -81,6 +81,24 @@ Confira no site ou app no ar se a gravação ainda bate com o que existe hoje.
 - **Prova antes do lote:** uma peça revisada antes de produzir as variações.
 - Erros que já cometemos em motion: [`05-erros-que-ja-cometemos.md`](05-erros-que-ja-cometemos.md).
 
+## Traço desenhado à mão (linha que "ferve")
+
+Para explicação em ilustração de linha (ícone que se desenha, esquema, pessoa em traço), no lugar do vetor limpo:
+
+- **Ferver:** cada traço visível é deslocado por 2 ou 3 ondas senoidais suaves por eixo, com fase, direção e
+  comprimento sorteados por uma semente fixa por traço; a cada 2 quadros o sorteio muda de bloco, como um desenho
+  refeito à mão. Amplitude pequena (cerca de 0,2% da largura do quadro), senão vira tremedeira.
+- **O traço cresce e encolhe, nunca some por transparência:** entra crescendo de uma ponta (easing de saída) e sai
+  encolhendo a partir do começo (easing de entrada).
+- **Pincel:** pontas redondas, afinando nas duas pontas; poucos traços longos com poucos pontos de controle (curva
+  suave e reamostragem uniforme ao longo do comprimento), espessura igual em todo o vídeo.
+- **Cor:** fundo liso, uma cor de traço e no máximo uma cor de destaque (a da marca), desenhada por baixo para o traço
+  cruzar por cima dela; sem degradê nem sombra.
+- **Determinístico como o resto do motor:** o mesmo quadro sempre sai igual (semente por traço e por bloco de 2
+  quadros), senão o render quadro a quadro treme diferente a cada passada.
+- *(Técnica descrita a partir do [line-animation](https://github.com/0reki/line-animation). O repositório não tem
+  licença: nada do código foi copiado, só a ideia, reescrita aqui.)*
+
 ## Criar um template novo a partir de uma referência
 
 1. Baixe a referência ([`02-captura-por-link.md`](02-captura-por-link.md)) e faça a folha de quadros:

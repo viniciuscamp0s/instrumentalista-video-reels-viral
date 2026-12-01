@@ -14,6 +14,7 @@
 | `python ferramentas/revisar.py volume final.mp4 --passo 0.5` | volume a cada meio segundo, integrado, pico e alertas |
 | `python ferramentas/revisar.py recorte final.mp4 --t 12.3 --caixa 0,800,1080,1100` | ampliar um pedaço (dado pessoal borrado?) |
 | `python ferramentas/revisar.py parados final.mp4` | tempo congelado (trecho sem movimento) e quadro escuro solto numa troca de cena |
+| `python ferramentas/revisar.py saltos final.mp4` | 1 ou 2 quadros intrusos (quadro velho ou de outra cena que o render pôs fora do lugar) |
 | `python ferramentas/revisar.py grade quadro.png` | grade numerada para medir posição de toque, texto, borrão |
 
 No template de motion: `node render.mjs --quadros 1,5.2,11` (PNGs soltos) e `--guia` (desenha as faixas que a
@@ -24,6 +25,13 @@ parado a cada 30 s, nenhum acima de 0,6 s fora do cartão final) e um quadro sol
 (piscada preta numa troca de cena). Num caso real do motion-video-kit, 10 de 36 s estavam congelados e nenhuma
 conferência de quem construiu acusou. Ajustes: `--limiar` (sensibilidade, padrão 0.35), `--cta` (segundos do cartão
 final que podem ficar parados, padrão 2.5).
+
+`saltos` acha o quadro que o render pôs fora do lugar: ele entra e sai com diferença grande e o quadro de antes é
+igual ao de depois. Corte seco não acusa (o que vem depois continua diferente do anterior); clarão planejado que volta
+à mesma cena acusa, então confira o tempo apontado contra o roteiro antes de mexer. No teste, acusou um intruso de
+2 quadros num vídeo sintético e ficou calado num corte seco e em 5 reels reais já publicados, em cerca de 2 s por
+vídeo. Ajustes: `--fator` (quantas vezes a diferença mediana conta como salto, padrão 3), `--piso` (diferença mínima,
+padrão 6) e `--janela` (tamanho máximo do intruso em quadros, padrão 2).
 
 ## Juiz independente, antes de mostrar a quem aprova
 
@@ -40,10 +48,12 @@ Nunca recebe o seu raciocínio nem a lista do que você acha que consertou. Prom
 Você é juiz independente de um vídeo em motion; você NÃO o construiu. Julgue pixels e áudio medidos, não intenção.
 Vídeo: <caminho> (<duração> s, 1080x1920). Pedido e palavras de quem pediu: <literal>. Régua da marca: <texto, logo, cores>.
 Método: python ferramentas/revisar.py folha <vídeo> --fps 5, mais folhas a 30 fps de 0,5 s em volta de cada troca
-de cena (<tempos>); revisar.py parados e revisar.py volume.
+de cena (<tempos>); revisar.py parados, revisar.py saltos e revisar.py volume.
 Procure: texto sobre texto em QUALQUER quadro de transição (não só nos assentados); título que se emenda com outro no
 deslize; rótulo que contradiz o número; quadro 0 que não é composição pronta; área morta; peça que ocupa menos de
-60% do quadro no momento de destaque; mais de 2 alvos de leitura ao mesmo tempo; som que não cai no evento da tela.
+60% do quadro no momento de destaque; mais de 2 alvos de leitura ao mesmo tempo; som que não cai no evento da tela;
+objeto que se lê como outra coisa no tamanho do celular (forma, cor ou símbolo que lembra algo ruim, bandeira ou
+marca de terceiro, objeto colado na lente que vira mancha, objeto cortado na borda que vira bolha sem forma).
 Relatório (até 500 palavras): defeitos por gravidade, com tempo e região da tela; as 3 correções de maior valor.
 <Na verificação:> para cada item do relatório anterior: CORRIGIDO / PARCIAL / AINDA LÁ, mais os defeitos novos;
 feche com ENTREGAR ou MAIS UMA PASSADA (no máximo 3 correções).
@@ -52,7 +62,9 @@ feche com ENTREGAR ou MAIS UMA PASSADA (no máximo 3 correções).
 Pare de rodar quando o juiz disser ENTREGAR, quando o que sobra é cosmético ou sub-quadro, ou quando quem aprova
 mandar parar; nunca por número fixo de rodadas. Correção costuma criar defeito novo, por isso a verificação é sempre
 um juiz novo. *(Método "Gauntlet" do [motion-video-kit](https://github.com/echris6/motion-video-kit), MIT, reescrito
-com as ferramentas deste repositório.)*
+com as ferramentas deste repositório. O `saltos` e o item do objeto que se lê como outra coisa vêm do `short_qa.py` e
+das armadilhas de leitura do [claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts), MIT,
+reescritos.)*
 
 ## Checklist antes de dizer pronto
 
@@ -67,7 +79,8 @@ com as ferramentas deste repositório.)*
 - [ ] Volume: ~-14 LUFS, pico < -1 dBTP, começo não mudo, fim não despenca.
 - [ ] Fala aberta sem música por cima; música só livre ou da biblioteca da plataforma.
 - [ ] Ouviu o fim do arquivo.
-- [ ] Sem tempo congelado nem quadro escuro solto (`revisar.py parados`); em motion, juiz independente com ENTREGAR.
+- [ ] Sem tempo congelado nem quadro escuro solto (`revisar.py parados`), sem quadro intruso (`revisar.py saltos`);
+  em motion, juiz independente com ENTREGAR.
 - [ ] Specs: 1080×1920, 30 fps, áudio presente, duração dentro do limite do canal.
 - [ ] Áudio recodificado antes do envio.
 - [ ] Os itens de [`05-erros-que-ja-cometemos.md`](05-erros-que-ja-cometemos.md) que se aplicam a este formato.

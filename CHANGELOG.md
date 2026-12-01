@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-01
+
+- **`revisar.py saltos`**: novo subcomando que acha 1 ou 2 quadros intrusos (quadro velho ou de outra cena que o
+  render pôs fora do lugar) sem acusar corte seco. Ideia do `short_qa.py` do
+  [claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) (MIT), reescrita.
+- **Juiz independente** (`docs/07`): passa a rodar `saltos` e a procurar objeto que se lê como outra coisa no tamanho
+  do celular (forma ou símbolo ambíguo, marca de terceiro, objeto colado na lente ou cortado na borda).
+- **Preparar o bruto antes de editar** (`docs/03`): conferir HDR com `ffprobe` e converter para SDR com a cadeia
+  corrigida (`npl=100`); estabilizar só quando o tremor é da mão e só se a medida cair (`deshake` sim, `vidstab` não
+  reduziu em nenhum teste); conferência de faixas, SDR e volume do Reels. Princípios do
+  [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) (MIT), medidos.
+- **Reel falado** (`docs/03`): visual 4 quadros antes da palavra, cadência de 2–3 s, faixas de trabalho no 1080×1920,
+  teclado só enquanto o texto se digita e ficha de estilo por segmento antes da primeira edição. Do
+  [bolo-de-camadas](https://github.com/pcauhi/bolo-de-camadas) (MIT), reescrito.
+- **Traço desenhado à mão** (`docs/04`): a linha que "ferve", determinística, que cresce e encolhe em vez de sumir.
+  Ideia do [line-animation](https://github.com/0reki/line-animation) (sem licença: só a técnica, sem código).
+- Checklist de entrega e skill `motion-em-codigo` pedem também o `saltos`; quatro créditos novos em `CREDITOS.md`.
+
 ## 2026-11-30
 
 - **`revisar.py parados`**: novo subcomando que mede tempo congelado (trecho sem movimento; no máximo ~1 s a cada

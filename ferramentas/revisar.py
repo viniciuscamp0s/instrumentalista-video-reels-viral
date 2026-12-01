@@ -14,6 +14,9 @@ Cada subcomando existe porque pegou um defeito real num vídeo real.
   juntar  <imagens...> --saida X.png            junta PNGs lado a lado para revisar de uma vez
   parados <video> [--limiar 0.35] [--cta 2.5]   tempo congelado (trecho sem movimento) e quadro escuro isolado
                                                 (técnica do motion-video-kit, echris6, MIT; reescrita)
+  saltos  <video> [--fator 3] [--janela 2]      quadro intruso: 1 ou 2 quadros que diferem dos vizinhos enquanto os
+                                                vizinhos são iguais entre si (quadro velho ou de outra cena no render)
+                                                (ideia do short_qa do claude-animated-shorts, mromidev, MIT; reescrita)
 
 Precisa de ffmpeg/ffprobe no PATH e de Pillow.
 """
@@ -287,6 +290,49 @@ def cmd_parados(a):
     print("  ALERTA: " + "; ".join(alertas) if alertas else "  ok")
 
 
+# --------------------------------------------------------------------- saltos
+def cmd_saltos(a):
+    """Quadro intruso: o trecho k..k+m-1 (m até --janela) entra e sai com diferença acima do piso (fator x a
+    mediana, nunca abaixo de --piso) e o quadro antes dele é parecido com o depois (menos da metade das duas).
+    Corte seco planejado não acusa (o que vem depois continua diferente do anterior); 1 ou 2 quadros de outra
+    cena, ou repetidos de antes, acusam. Diferença = média do |luma| com o
+    quadro reduzido a 64 px de largura, na taxa nativa."""
+    r = rodar(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+               "-of", "csv=p=0", a.video])
+    w0, h0 = (int(x) for x in r.stdout.strip().split(",")[:2])
+    w = 64
+    h = max(2, round(h0 * w / w0 / 2) * 2)
+    bruto = subprocess.run(["ffmpeg", "-v", "error", "-i", a.video, "-vf", f"scale={w}:{h},format=gray",
+                            "-f", "rawvideo", "-"], capture_output=True).stdout
+    n = w * h
+    q = [bruto[i:i + n] for i in range(0, len(bruto) - n + 1, n)]
+    if len(q) < 3:
+        sys.exit("vídeo curto demais ou leitura do ffmpeg falhou")
+    dif = lambda x, y: sum(abs(p - r) for p, r in zip(x, y)) / n
+    d = [dif(q[k - 1], q[k]) for k in range(1, len(q))]  # d[k-1] = diferença entre os quadros k-1 e k
+    med = statistics.median(d)
+    piso = max(a.fator * med, a.piso)
+    fps = len(q) / duracao(a.video)
+    achados, k = [], 1
+    while k < len(q) - 1:
+        achou = False
+        for m in range(1, a.janela + 1):  # trecho intruso de m quadros: k .. k+m-1
+            if k + m >= len(q):
+                break
+            ida, volta = d[k - 1], d[k + m - 1]
+            if ida > piso and volta > piso:
+                vizinhos = dif(q[k - 1], q[k + m])
+                if vizinhos < 0.5 * min(ida, volta):
+                    achados.append((k / fps, m, ida, volta, vizinhos)); k += m; achou = True
+                    break
+        k += 0 if achou else 1
+    print(f"{a.video}\n  {len(q)} quadros · mediana da diferença {med:.2f} · piso {piso:.2f}")
+    for t, m, ida, volta, viz in achados:
+        print(f"  {m} quadro(s) intruso(s) em {t:.3f} s (entra {ida:.1f}, sai {volta:.1f}, vizinhos entre si {viz:.1f})"
+              "  << conferir")
+    print(f"  ALERTA: {len(achados)} quadro(s) intruso(s)" if achados else "  ok")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="cmd", required=True)
@@ -311,9 +357,12 @@ def main():
     x.add_argument("--saida", required=True)
     x = s.add_parser("parados"); x.add_argument("video"); x.add_argument("--limiar", type=float, default=0.35)
     x.add_argument("--fps", type=float, default=10); x.add_argument("--cta", type=float, default=2.5)
+    x = s.add_parser("saltos"); x.add_argument("video"); x.add_argument("--fator", type=float, default=3)
+    x.add_argument("--piso", type=float, default=6); x.add_argument("--janela", type=int, default=2)
     a = p.parse_args()
     {"specs": cmd_specs, "folha": cmd_folha, "volume": cmd_volume, "recorte": cmd_recorte, "vaos": cmd_vaos,
-     "pixel": cmd_pixel, "grade": cmd_grade, "cor": cmd_cor, "juntar": cmd_juntar, "parados": cmd_parados}[a.cmd](a)
+     "pixel": cmd_pixel, "grade": cmd_grade, "cor": cmd_cor, "juntar": cmd_juntar, "parados": cmd_parados,
+     "saltos": cmd_saltos}[a.cmd](a)
 
 
 if __name__ == "__main__":

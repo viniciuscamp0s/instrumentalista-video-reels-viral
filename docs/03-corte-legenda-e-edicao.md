@@ -5,11 +5,11 @@
 
 ## Ordem de trabalho
 
-1. **Preparar** — normalize antes de editar: SDR, 1080×1920, 30 fps, orientação correta.
+1. **Preparar** — normalize antes de editar: SDR, 1080×1920, 30 fps, orientação correta, e estabilize só se medir
+   melhora (detalhe em [Preparar o bruto](#preparar-o-bruto-antes-de-editar), abaixo).
    ```bash
-   ffmpeg -i bruto.mov -vf "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30" -c:a aac preparado.mp4
+   ffmpeg -i bruto.mov -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30" -c:a aac preparado.mp4
    ```
-   (sem HDR, basta `scale`, `crop` e `fps`.)
 2. **Transcrever** — whisper local, com tempo por palavra:
    ```bash
    whisper preparado.mp4 --model small --language pt --word_timestamps True --output_format all
@@ -25,6 +25,36 @@
 9. **Som** — ~-14 LUFS, pico abaixo de -1 dBTP; fala aberta sem música por cima.
 10. **Fecho** — logo oficial (nunca o nome escrito) e a ação final.
 11. **Revisar o MP4** — folha de quadros do arquivo final, specs e volume (`ferramentas/revisar.py`).
+
+## Preparar o bruto antes de editar
+
+1. **HDR de celular vira SDR antes de tudo.** Celulares recentes gravam em HDR (HLG ou PQ); reencodado sem conversão,
+   o vídeo sai lavado e sem cor nas redes. Confira sempre:
+   ```bash
+   ffprobe -v error -select_streams v:0 -show_entries stream=color_transfer -of csv=p=0 bruto.mp4
+   ```
+   Se sair `arib-std-b67` (HLG) ou `smpte2084` (PQ), converta primeiro (no PQ, troque `tin=arib-std-b67` por
+   `tin=smpte2084` e use `peak` = nits do master / 100; no HLG, 10):
+   ```bash
+   ffmpeg -i bruto.mp4 -vf "zscale=tin=arib-std-b67:pin=bt2020:min=bt2020nc:rin=tv:t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0:peak=10,zscale=t=bt709:m=bt709:r=tv,format=yuv420p" -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:v libx264 -crf 18 -c:a copy bruto-sdr.mp4
+   ```
+   `npl=100` é a correção que importa: com outro valor nada chega ao branco do SDR. Medido num clipe HLG sintético, a
+   cor volta (saturação de 1,5 para 2,2); a luminância só se confere com bruto HDR real: no primeiro que chegar, ponha
+   um quadro lado a lado com o original antes de seguir.
+2. **Estabilizar só quando o tremor for da mão, e só se a medida cair.** Panorâmica intencional piora: num vídeo real
+   de vistoria (tremor de 1,3 px por quadro) a estabilização aumentou o tremor medido. Quando o bruto treme, o que
+   funcionou no FFmpeg 8.1 foi o `deshake` (tremor de mão simulado: diferença quadro a quadro de 13,7 para 10,1, com o
+   original em 8,8); o `vidstab` de dois passes não reduziu o tremor em nenhum dos testes, com nenhum ajuste.
+   ```bash
+   ffmpeg -i bruto.mp4 -vf "deshake=rx=32:ry=32" -c:v libx264 -crf 18 -c:a copy bruto-estavel.mp4
+   # a medida, antes e depois (menor = mais estável); só fica a versão que baixou
+   ffmpeg -i X.mp4 -vf "scale=640:-2,tblend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=d.txt" -f null -
+   ```
+3. **Conferência de entrega do Reels:** nada de texto, legenda ou logo nas faixas que a interface cobre (13% do topo,
+   22% de baixo, 6% da esquerda e 17% da direita), SDR, cerca de −14 LUFS com pico abaixo de −1 dBTP.
+
+*(Princípios do [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill), MIT, reescritos e medidos aqui, sem
+instalar a ferramenta.)*
 
 ## Legenda dinâmica
 
@@ -64,6 +94,26 @@ ffmpeg -framerate 30 -i graficos/%05d.png -c:v qtrle graficos.mov
 ffmpeg -i base.mp4 -i pessoa.mp4 -filter_complex "[0][1]overlay=0:820" -c:v libx264 -crf 16 -an passo1.mp4
 ffmpeg -i passo1.mp4 -i graficos.mov -i voz.wav -filter_complex "[0][1]overlay" -map 2:a -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k -af "loudnorm=I=-14:TP=-1.5" -movflags +faststart final.mp4
 ```
+
+## Reel falado (pessoa falando para a câmera, com gráficos)
+
+- **O visual chega uns 4 quadros antes da palavra que o nomeia** (o olho precisa chegar antes do ouvido). Casar no
+  início exato da palavra parece atrasado.
+- **Cadência:** um visual novo a cada 2–3 s; o formato do rosto (cartão, faixa, janela lateral, bolha, tela cheia) ou
+  o fundo muda a cada ~5 s, sempre quando o assunto muda e nunca no meio de uma palavra.
+- **Faixas de trabalho no 1080×1920:** gráficos em y 250–800, rosto em y 820–1300, legenda em y ~1360–1480, margens
+  laterais de 90 px ou mais; tudo fica acima da faixa de 1536.
+- **Som de teclado só enquanto o texto se digita**, com a mesma duração; se a pessoa está falando aquele texto, sem
+  teclado.
+- **Segmento novo ganha uma ficha de estilo antes da primeira edição**, com estas linhas: cores e fontes (da marca,
+  nunca chutadas), fundo (de onde a pessoa fala), dois ou três formatos de rosto e quando trocar, um gráfico por tipo
+  de frase (apresentação, explicação, número, erro comum, convite), legenda (faixa e cor da palavra ativa), um exemplo
+  de cada efeito (texto que se mexe, forma que vira outra, câmera, 3D, rastro) com a cara do segmento, e o que nunca
+  se inventa ali (preço, prazo, resultado, laudo). A ficha se mostra com 2 ou 3 quadros de teste antes do vídeo
+  inteiro.
+- *(Trazido do [bolo-de-camadas](https://github.com/pcauhi/bolo-de-camadas), MIT, reescrito. O resto dele (as 5
+  camadas, a tabela de cenas aprovada antes do código, quadros de teste antes do render, efeito sonoro em cada
+  movimento, honestidade de dado) já estava neste método.)*
 
 ## Entrega
 
