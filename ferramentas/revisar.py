@@ -17,6 +17,9 @@ Cada subcomando existe porque pegou um defeito real num vídeo real.
   saltos  <video> [--fator 3] [--janela 2]      quadro intruso: 1 ou 2 quadros que diferem dos vizinhos enquanto os
                                                 vizinhos são iguais entre si (quadro velho ou de outra cena no render)
                                                 (ideia do short_qa do claude-animated-shorts, mromidev, MIT; reescrita)
+  ritmo   <video> [--ref <referência>]          batidas visuais por segundo e maior vão sem batida; com --ref, o
+                                                intervalo médio contra o da referência (até 20% de diferença)
+                                                (princípio do pace.py do contentskills, blotato, AGPL; reescrito)
 
 Precisa de ffmpeg/ffprobe no PATH e de Pillow.
 """
@@ -333,6 +336,56 @@ def cmd_saltos(a):
     print(f"  ALERTA: {len(achados)} quadro(s) intruso(s)" if achados else "  ok")
 
 
+# --------------------------------------------------------------------- ritmo
+def _batidas(video, fps, piso, sep):
+    """Batidas visuais: picos da diferença de luma entre amostras seguidas acima de max(piso, p80), com pelo menos
+    `sep` s entre uma e outra (corte, troca de cena, entrada forte de elemento)."""
+    difs = _yavg_por_quadro(video, f"fps={fps:g},scale=320:-1,format=gray,tblend=all_mode=difference")
+    if len(difs) < 3:
+        sys.exit(f"leitura incompleta do ffmpeg em {video}")
+    valores = sorted(d for _, d in difs)
+    corte = max(piso, valores[int(0.8 * (len(valores) - 1))])
+    batidas = []
+    for k in range(1, len(difs) - 1):
+        t, d = difs[k]
+        if d >= corte and d >= difs[k - 1][1] and d >= difs[k + 1][1] and (not batidas or t - batidas[-1] >= sep):
+            batidas.append(t)
+    return duracao(video), batidas, corte
+
+
+def _resumo_ritmo(video, dur, batidas):
+    vaos = [b - a for a, b in zip([0.0] + batidas, batidas + [dur])]
+    media = dur / max(len(batidas), 1)
+    print(f"{video}\n  duração {dur:.1f} s · {len(batidas)} batidas · 1 a cada {media:.2f} s · maior vão {max(vaos):.1f} s")
+    return media, vaos
+
+
+def cmd_ritmo(a):
+    """Ritmo visual: batidas por segundo, contra a régua (1 a cada 1 a 1,5 s; nenhum vão acima de ~3 s fora do cartão
+    final) e, com --ref, contra o vídeo de referência (diferença de até 20% no intervalo médio). Princípio do
+    pace.py do contentskills (blotato, AGPL-3.0), reescrito do zero sem código dele."""
+    dur, bat, corte = _batidas(a.video, a.fps, a.piso, a.sep)
+    media, vaos = _resumo_ritmo(a.video, dur, bat)
+    alertas = []
+    corpo = [v for v, ini in zip(vaos, [0.0] + bat) if ini < dur - a.cta]
+    longos = [v for v in corpo if v > a.vao]
+    for v, ini in zip(vaos, [0.0] + bat):
+        if v > a.vao and ini < dur - a.cta:
+            print(f"  {ini:6.1f} a {ini + v:6.1f} s sem batida ({v:.1f} s)  << conferir")
+    if longos:
+        alertas.append(f"{len(longos)} vão(s) acima de {a.vao:g} s sem batida")
+    if a.ref:
+        rdur, rbat, _ = _batidas(a.ref, a.fps, a.piso, a.sep)
+        rmedia, _ = _resumo_ritmo(a.ref, rdur, rbat)
+        desvio = (media - rmedia) / rmedia
+        print(f"  contra a referência: {desvio:+.0%} no intervalo médio ({media:.2f} s contra {rmedia:.2f} s)")
+        if abs(desvio) > a.tol:
+            alertas.append(("mais lento" if desvio > 0 else "mais picado") + f" que a referência além de {a.tol:.0%}")
+    elif not (a.min <= media <= a.max):
+        alertas.append(f"intervalo médio fora de {a.min:g} a {a.max:g} s")
+    print("  ALERTA: " + "; ".join(alertas) if alertas else "  ok")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="cmd", required=True)
@@ -359,10 +412,15 @@ def main():
     x.add_argument("--fps", type=float, default=10); x.add_argument("--cta", type=float, default=2.5)
     x = s.add_parser("saltos"); x.add_argument("video"); x.add_argument("--fator", type=float, default=3)
     x.add_argument("--piso", type=float, default=6); x.add_argument("--janela", type=int, default=2)
+    x = s.add_parser("ritmo"); x.add_argument("video"); x.add_argument("--ref")
+    x.add_argument("--fps", type=float, default=10); x.add_argument("--piso", type=float, default=2.0)
+    x.add_argument("--sep", type=float, default=0.5); x.add_argument("--vao", type=float, default=3.0)
+    x.add_argument("--min", type=float, default=1.0); x.add_argument("--max", type=float, default=1.5)
+    x.add_argument("--tol", type=float, default=0.2); x.add_argument("--cta", type=float, default=2.5)
     a = p.parse_args()
     {"specs": cmd_specs, "folha": cmd_folha, "volume": cmd_volume, "recorte": cmd_recorte, "vaos": cmd_vaos,
      "pixel": cmd_pixel, "grade": cmd_grade, "cor": cmd_cor, "juntar": cmd_juntar, "parados": cmd_parados,
-     "saltos": cmd_saltos}[a.cmd](a)
+     "saltos": cmd_saltos, "ritmo": cmd_ritmo}[a.cmd](a)
 
 
 if __name__ == "__main__":

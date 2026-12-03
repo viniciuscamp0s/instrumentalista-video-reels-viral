@@ -15,6 +15,7 @@
 | `python ferramentas/revisar.py recorte final.mp4 --t 12.3 --caixa 0,800,1080,1100` | ampliar um pedaço (dado pessoal borrado?) |
 | `python ferramentas/revisar.py parados final.mp4` | tempo congelado (trecho sem movimento) e quadro escuro solto numa troca de cena |
 | `python ferramentas/revisar.py saltos final.mp4` | 1 ou 2 quadros intrusos (quadro velho ou de outra cena que o render pôs fora do lugar) |
+| `python ferramentas/revisar.py ritmo final.mp4 --ref referencia.mp4` | batidas visuais contra o vídeo de referência que o modelo copia, e vãos sem batida |
 | `python ferramentas/revisar.py grade quadro.png` | grade numerada para medir posição de toque, texto, borrão |
 
 No template de motion: `node render.mjs --quadros 1,5.2,11` (PNGs soltos) e `--guia` (desenha as faixas que a
@@ -33,6 +34,18 @@ igual ao de depois. Corte seco não acusa (o que vem depois continua diferente d
 vídeo. Ajustes: `--fator` (quantas vezes a diferença mediana conta como salto, padrão 3), `--piso` (diferença mínima,
 padrão 6) e `--janela` (tamanho máximo do intruso em quadros, padrão 2).
 
+`ritmo` conta as batidas visuais (corte, troca de cena, entrada forte de elemento: picos da diferença de luma a 10
+amostras por segundo, no mínimo 0,5 s entre uma e outra), mostra cada vão de mais de 3 s sem batida fora do cartão
+final e, com `--ref`, compara o intervalo médio com o do vídeo de referência que o modelo copia: mais de 20% de
+diferença acusa (mais lento ou mais picado que a referência). O uso principal é com `--ref`; sem ela, a régua de 1
+batida a cada 1 a 1,5 s é a do autor do princípio, não medida por nós: leia como indicação. Palavra que entra digitada
+não conta como batida, de propósito. No teste, num post vertical em motion, acusou as duas telas de texto paradas por
+3,3 s, conferidas numa folha de 2 quadros por segundo; cerca de 2,5 s por vídeo. Ajustes: `--tol` (diferença aceita
+contra a referência, padrão 0.2), `--vao` (vão máximo em segundos, 3), `--min` e `--max` (faixa sem referência),
+`--sep` (distância mínima entre batidas), `--piso` (diferença mínima de luma) e `--cta` (cartão final, 2.5).
+*(Princípio do `pace.py` do [contentskills](https://github.com/blotato/contentskills), AGPL-3.0, reescrito do zero
+sem código dele.)*
+
 ## Juiz independente, antes de mostrar a quem aprova
 
 Quem construiu não julga o próprio vídeo. Depois das conferências acima, um **subagente novo** (um modelo que lê
@@ -48,7 +61,7 @@ Nunca recebe o seu raciocínio nem a lista do que você acha que consertou. Prom
 Você é juiz independente de um vídeo em motion; você NÃO o construiu. Julgue pixels e áudio medidos, não intenção.
 Vídeo: <caminho> (<duração> s, 1080x1920). Pedido e palavras de quem pediu: <literal>. Régua da marca: <texto, logo, cores>.
 Método: python ferramentas/revisar.py folha <vídeo> --fps 5, mais folhas a 30 fps de 0,5 s em volta de cada troca
-de cena (<tempos>); revisar.py parados, revisar.py saltos e revisar.py volume.
+de cena (<tempos>); revisar.py parados, revisar.py saltos, revisar.py ritmo (com --ref quando houver referência) e revisar.py volume.
 Procure: texto sobre texto em QUALQUER quadro de transição (não só nos assentados); título que se emenda com outro no
 deslize; rótulo que contradiz o número; quadro 0 que não é composição pronta; área morta; peça que ocupa menos de
 60% do quadro no momento de destaque; mais de 2 alvos de leitura ao mesmo tempo; som que não cai no evento da tela;
@@ -79,7 +92,8 @@ reescritos.)*
 - [ ] Volume: ~-14 LUFS, pico < -1 dBTP, começo não mudo, fim não despenca.
 - [ ] Fala aberta sem música por cima; música só livre ou da biblioteca da plataforma.
 - [ ] Ouviu o fim do arquivo.
-- [ ] Sem tempo congelado nem quadro escuro solto (`revisar.py parados`), sem quadro intruso (`revisar.py saltos`);
+- [ ] Sem tempo congelado nem quadro escuro solto (`revisar.py parados`), sem quadro intruso (`revisar.py saltos`),
+  ritmo de batidas dentro de 20% da referência modelada (`revisar.py ritmo --ref`);
   em motion, juiz independente com ENTREGAR.
 - [ ] Specs: 1080×1920, 30 fps, áudio presente, duração dentro do limite do canal.
 - [ ] Áudio recodificado antes do envio.

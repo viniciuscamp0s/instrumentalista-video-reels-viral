@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-03
+
+- **`revisar.py ritmo`**: novo subcomando que conta as batidas visuais do vídeo, mostra todo vão de mais de 3 s sem
+  batida fora do cartão final e, com `--ref`, acusa quando o intervalo médio difere mais de 20% do vídeo de referência
+  modelado. Sem referência, a faixa de 1 batida a cada 1 a 1,5 s é só indicação. Princípio do
+  [contentskills](https://github.com/blotato/contentskills) (AGPL-3.0), reescrito do zero sem código dele.
+- Revisão (`docs/07`), prompt do juiz, checklist de entrega e skill `motion-em-codigo` passam a pedir o `ritmo`;
+  crédito novo em `CREDITOS.md`.
+
 ## 2026-12-01
 
 - **`revisar.py saltos`**: novo subcomando que acha 1 ou 2 quadros intrusos (quadro velho ou de outra cena que o
