@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04
+
+- **Radar de salvos** (`captura/raspa-colecao.mjs`, `docs/09-radar-de-salvos.md`, skill `radar-de-salvos`): lê uma
+  coleção de salvos do Instagram pelo Chrome logado num perfil dedicado, só leitura, com pausa entre posts e parada em
+  login, desafio ou 429. Marca os novos desde a varredura anterior e gera a lista para baixar e transcrever; o
+  catálogo do estilo sai em lote. Funções puras em `captura/colecao-lib.mjs`, com teste.
+
 ## 2026-12-03
 
 - **`revisar.py ritmo`**: novo subcomando que conta as batidas visuais do vídeo, mostra todo vão de mais de 3 s sem

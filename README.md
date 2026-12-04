@@ -14,6 +14,8 @@ O que você leva:
   Trilha e efeitos sintetizados no próprio render, sem direito autoral.
 - **Captura por link.** Cole o link de um reel e saem o vídeo, a legenda do post, a música, a transcrição local e a
   folha de quadros para estudar o estilo. Só conteúdo público, com aviso de uso responsável.
+- **Radar de salvos.** Aponte uma coleção de salvos do seu Instagram: o radar lê só leitura, baixa e transcreve só
+  o que é novo, monta a folha de quadros e cataloga o estilo de cada vídeo, uma vez por semana.
 - **Edição que não erra o básico.** Rosto e cabeça nunca cortados, texto nunca sobre o rosto, legenda fora das faixas
   da interface, fecho com a logo oficial, take de impacto com uma informação só, volume medido.
 - **Mais de 140 erros reais viraram regra** em [`docs/05-erros-que-ja-cometemos.md`](docs/05-erros-que-ja-cometemos.md):
@@ -33,6 +35,7 @@ sobre a automação de postagens.
 |---|---|
 | Escrever o roteiro e o gancho | [`docs/01-roteiro-e-gancho.md`](docs/01-roteiro-e-gancho.md) |
 | Baixar uma referência pelo link | [`docs/02-captura-por-link.md`](docs/02-captura-por-link.md) |
+| Transformar uma coleção de salvos do Instagram em banco de referências | [`docs/09-radar-de-salvos.md`](docs/09-radar-de-salvos.md) |
 | Editar vídeo gravado (corte, legenda, tela dividida) | [`docs/03-corte-legenda-e-edicao.md`](docs/03-corte-legenda-e-edicao.md) |
 | Motion graphics e templates sem IA no render | [`docs/04-motion-e-templates.md`](docs/04-motion-e-templates.md) |
 | **Os erros e as travas (leia antes de entregar)** | [`docs/05-erros-que-ja-cometemos.md`](docs/05-erros-que-ja-cometemos.md) |

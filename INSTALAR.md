@@ -29,7 +29,7 @@ Regras: nada pago sem me dizer o custo antes; segredo (token, senha) eu colo dir
 | Passo | O que acontece | Quanto custa |
 |---|---|---|
 | Ferramentas | Node, FFmpeg, Chrome, Python + Pillow, yt-dlp, whisper | 0 (tudo aberto) |
-| Skills nossas | `roteiro-de-video`, `captura-por-link`, `edicao-de-video`, `motion-em-codigo`, `narracao`, `automacao-de-postagens` | 0 |
+| Skills nossas | `roteiro-de-video`, `captura-por-link`, `radar-de-salvos`, `edicao-de-video`, `motion-em-codigo`, `narracao`, `automacao-de-postagens` | 0 |
 | Skills de terceiros | baixadas dos repositórios originais (lista e licenças em [`CREDITOS.md`](CREDITOS.md)) | 0 |
 | Teste | `npm test` + 3 quadros do template | alguns segundos de CPU |
 | Automação de postagens | só se você quiser; entrevista de 20 a 40 min | o que você decidir (o padrão é grátis) |
