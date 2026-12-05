@@ -19,7 +19,7 @@ Cada subcomando existe porque pegou um defeito real num vídeo real.
                                                 (ideia do short_qa do claude-animated-shorts, mromidev, MIT; reescrita)
   ritmo   <video> [--ref <referência>]          batidas visuais por segundo e maior vão sem batida; com --ref, o
                                                 intervalo médio contra o da referência (até 20% de diferença)
-                                                (princípio do pace.py do contentskills, blotato, AGPL; reescrito)
+                                                (princípio do pace.py do contentskills, blotato, MIT, antes AGPL; reescrito)
 
 Precisa de ffmpeg/ffprobe no PATH e de Pillow.
 """
@@ -363,7 +363,7 @@ def _resumo_ritmo(video, dur, batidas):
 def cmd_ritmo(a):
     """Ritmo visual: batidas por segundo, contra a régua (1 a cada 1 a 1,5 s; nenhum vão acima de ~3 s fora do cartão
     final) e, com --ref, contra o vídeo de referência (diferença de até 20% no intervalo médio). Princípio do
-    pace.py do contentskills (blotato, AGPL-3.0), reescrito do zero sem código dele."""
+    pace.py do contentskills (blotato, MIT desde 03/12/2026, antes AGPL-3.0), reescrito do zero sem código dele."""
     dur, bat, corte = _batidas(a.video, a.fps, a.piso, a.sep)
     media, vaos = _resumo_ritmo(a.video, dur, bat)
     alertas = []

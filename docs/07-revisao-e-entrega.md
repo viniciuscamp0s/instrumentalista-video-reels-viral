@@ -43,8 +43,8 @@ não conta como batida, de propósito. No teste, num post vertical em motion, ac
 3,3 s, conferidas numa folha de 2 quadros por segundo; cerca de 2,5 s por vídeo. Ajustes: `--tol` (diferença aceita
 contra a referência, padrão 0.2), `--vao` (vão máximo em segundos, 3), `--min` e `--max` (faixa sem referência),
 `--sep` (distância mínima entre batidas), `--piso` (diferença mínima de luma) e `--cta` (cartão final, 2.5).
-*(Princípio do `pace.py` do [contentskills](https://github.com/blotato/contentskills), AGPL-3.0, reescrito do zero
-sem código dele.)*
+*(Princípio do `pace.py` do [contentskills](https://github.com/blotato/contentskills), MIT desde 03/12/2026 (antes AGPL-3.0), reescrito
+do zero sem código dele.)*
 
 ## Juiz independente, antes de mostrar a quem aprova
 

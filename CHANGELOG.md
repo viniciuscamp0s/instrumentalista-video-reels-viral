@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05
+
+- **Licença do contentskills corrigida** nos créditos, em `docs/07` e no `revisar.py`: o
+  [repositório original](https://github.com/blotato/contentskills) passou de AGPL-3.0 para MIT em 03/12/2026. O
+  `revisar.py ritmo` continua sendo a nossa reescrita do princípio, sem código dele. Nenhuma mudança de comportamento.
+
 ## 2026-12-04
 
 - **Radar de salvos** (`captura/raspa-colecao.mjs`, `docs/09-radar-de-salvos.md`, skill `radar-de-salvos`): lê uma
