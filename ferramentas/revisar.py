@@ -20,6 +20,9 @@ Cada subcomando existe porque pegou um defeito real num vídeo real.
   ritmo   <video> [--ref <referência>]          batidas visuais por segundo e maior vão sem batida; com --ref, o
                                                 intervalo médio contra o da referência (até 20% de diferença)
                                                 (princípio do pace.py do contentskills, blotato, MIT, antes AGPL; reescrito)
+  decodifica <video> [--tol 0.1]                decodifica o arquivo entregue inteiro e compara a duração da imagem
+                                                com a do som (arquivo truncado, pacote corrompido, descompasso no fim)
+                                                (princípio do make-the-film, JamesDimachkie, Apache-2.0; reescrito)
 
 Precisa de ffmpeg/ffprobe no PATH e de Pillow.
 """
@@ -386,6 +389,32 @@ def cmd_ritmo(a):
     print("  ALERTA: " + "; ".join(alertas) if alertas else "  ok")
 
 
+# --------------------------------------------------------------------- decodifica
+def cmd_decodifica(a):
+    """O ffprobe lê só o cabeçalho: MP4 truncado ou com pacote corrompido passa no specs e trava no celular.
+    Aqui o arquivo entregue é decodificado inteiro (-xerror para no primeiro erro) e a duração da imagem é
+    comparada com a do som, que é o descompasso que aparece no fim do vídeo."""
+    r = subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-i", a.video, "-map", "0:v:0", "-map", "0:a:0?",
+                        "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    alertas = []
+    if r.returncode != 0 or r.stderr.strip():
+        alertas.append("não decodifica limpo: " + (r.stderr.strip().splitlines() or ["código " + str(r.returncode)])[-1][:300])
+    d = json.loads(rodar(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,duration:format=duration",
+                          "-of", "json", a.video]).stdout)
+    dur = {s["codec_type"]: float(s["duration"]) for s in d["streams"] if s.get("duration") not in (None, "N/A")}
+    v, au = dur.get("video"), dur.get("audio")
+    print(f"{a.video}\n  imagem {v if v is None else round(v, 3)} s · som {au if au is None else round(au, 3)} s")
+    if v is None:
+        alertas.append("sem faixa de imagem")
+    if au is None:
+        alertas.append("sem faixa de som (se o vídeo devia ter som, falhou)")
+    elif v is not None and abs(v - au) > a.tol:
+        alertas.append(f"imagem e som diferem {abs(v - au):.2f} s (tolerância {a.tol:g} s)")
+    print("  ALERTA: " + "; ".join(alertas) if alertas else "  ok: decodifica inteiro, imagem e som do mesmo tamanho")
+    if alertas:
+        sys.exit(1)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="cmd", required=True)
@@ -417,10 +446,11 @@ def main():
     x.add_argument("--sep", type=float, default=0.5); x.add_argument("--vao", type=float, default=3.0)
     x.add_argument("--min", type=float, default=1.0); x.add_argument("--max", type=float, default=1.5)
     x.add_argument("--tol", type=float, default=0.2); x.add_argument("--cta", type=float, default=2.5)
+    x = s.add_parser("decodifica"); x.add_argument("video"); x.add_argument("--tol", type=float, default=0.1)
     a = p.parse_args()
     {"specs": cmd_specs, "folha": cmd_folha, "volume": cmd_volume, "recorte": cmd_recorte, "vaos": cmd_vaos,
      "pixel": cmd_pixel, "grade": cmd_grade, "cor": cmd_cor, "juntar": cmd_juntar, "parados": cmd_parados,
-     "saltos": cmd_saltos, "ritmo": cmd_ritmo}[a.cmd](a)
+     "saltos": cmd_saltos, "ritmo": cmd_ritmo, "decodifica": cmd_decodifica}[a.cmd](a)
 
 
 if __name__ == "__main__":

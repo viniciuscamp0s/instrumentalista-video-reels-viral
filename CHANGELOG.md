@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-07
+
+- **`revisar.py decodifica`**: decodifica o arquivo entregue inteiro e compara a duração da imagem com a do som. Pega
+  o MP4 truncado ou corrompido que passava no `specs`, que lê só o cabeçalho. Roda no principal e no leve.
+- **Som medido, não ouvido** (`docs/07`): medir no arquivo entregue, não no WAV, e afirmar na entrega só o que foi
+  medido. Checklist e skills de motion e de edição atualizados.
+- Princípio do [make-the-film](https://github.com/JamesDimachkie/make-the-film) (Apache-2.0), reescrito; nos créditos.
+
 ## 2026-12-05
 
 - **Licença do contentskills corrigida** nos créditos, em `docs/07` e no `revisar.py`: o

@@ -12,7 +12,7 @@ description: Vídeo em motion graphics feito 100% em código (canvas + Web Audio
 4. Prova curta antes do vídeo inteiro: `node render.mjs --ate 10`; quadros soltos com `--quadros`; faixas da
    interface com `--guia`.
 5. Vídeo inteiro: `node render.mjs` → principal 1080×1920 + versão leve.
-6. Revise o MP4 (`docs/07-revisao-e-entrega.md`): conferências com `revisar.py` (inclusive `parados`, `saltos` e `ritmo`, este com `--ref` quando há referência) e depois o
+6. Revise o MP4 (`docs/07-revisao-e-entrega.md`): conferências com `revisar.py` (inclusive `parados`, `saltos` e `ritmo`, este com `--ref` quando há referência; e `decodifica` no principal e no leve) e depois o
    juiz independente, um subagente novo que não construiu o vídeo, até ele dizer ENTREGAR. Confira também as seções **Motion**, **Gancho**, **Legenda** e **Marca** de
    `docs/05-erros-que-ja-cometemos.md`.
 7. Melhoria no motor volta para `templates/motion-exemplo/`. Modelo aprovado vira template: a próxima versão parte

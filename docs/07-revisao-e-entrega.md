@@ -16,6 +16,7 @@
 | `python ferramentas/revisar.py parados final.mp4` | tempo congelado (trecho sem movimento) e quadro escuro solto numa troca de cena |
 | `python ferramentas/revisar.py saltos final.mp4` | 1 ou 2 quadros intrusos (quadro velho ou de outra cena que o render pôs fora do lugar) |
 | `python ferramentas/revisar.py ritmo final.mp4 --ref referencia.mp4` | batidas visuais contra o vídeo de referência que o modelo copia, e vãos sem batida |
+| `python ferramentas/revisar.py decodifica final.mp4` | decodifica o arquivo entregue inteiro e compara a duração da imagem com a do som |
 | `python ferramentas/revisar.py grade quadro.png` | grade numerada para medir posição de toque, texto, borrão |
 
 No template de motion: `node render.mjs --quadros 1,5.2,11` (PNGs soltos) e `--guia` (desenha as faixas que a
@@ -46,6 +47,19 @@ contra a referência, padrão 0.2), `--vao` (vão máximo em segundos, 3), `--mi
 *(Princípio do `pace.py` do [contentskills](https://github.com/blotato/contentskills), MIT desde 03/12/2026 (antes AGPL-3.0), reescrito
 do zero sem código dele.)*
 
+`decodifica` roda no arquivo que vai ser entregue (o principal **e** o leve), nunca no intermediário. O `specs` lê só o
+cabeçalho: num teste nosso, um MP4 cortado a 60% do tamanho passou nele com a duração cheia (7,31 s) e só o
+`decodifica` acusou; dois reels reais saíram limpos. Ele para no primeiro erro de leitura, acusa vídeo sem faixa de
+som e diferença acima de `--tol` (padrão 0,1 s) entre imagem e som, e sai com código 1 quando há alerta.
+*(Princípio do [make-the-film](https://github.com/JamesDimachkie/make-the-film), Apache-2.0, reescrito sem código
+dele.)*
+
+## Som: afirme só o que foi medido
+
+O som também se mede no **arquivo entregue**, nunca no WAV de origem: o AAC codificado pode passar do pico do WAV.
+Quem revisa é uma IA que não ouve: o que saiu medido (volume, pico, som caindo no evento da tela) pode ser afirmado na
+entrega; equilíbrio e sensação vão escritos como "não ouvidos por mim", para uma pessoa ouvir.
+
 ## Juiz independente, antes de mostrar a quem aprova
 
 Quem construiu não julga o próprio vídeo. Depois das conferências acima, um **subagente novo** (um modelo que lê
@@ -61,7 +75,7 @@ Nunca recebe o seu raciocínio nem a lista do que você acha que consertou. Prom
 Você é juiz independente de um vídeo em motion; você NÃO o construiu. Julgue pixels e áudio medidos, não intenção.
 Vídeo: <caminho> (<duração> s, 1080x1920). Pedido e palavras de quem pediu: <literal>. Régua da marca: <texto, logo, cores>.
 Método: python ferramentas/revisar.py folha <vídeo> --fps 5, mais folhas a 30 fps de 0,5 s em volta de cada troca
-de cena (<tempos>); revisar.py parados, revisar.py saltos, revisar.py ritmo (com --ref quando houver referência) e revisar.py volume.
+de cena (<tempos>); revisar.py parados, revisar.py saltos, revisar.py ritmo (com --ref quando houver referência), revisar.py volume e revisar.py decodifica.
 Procure: texto sobre texto em QUALQUER quadro de transição (não só nos assentados); título que se emenda com outro no
 deslize; rótulo que contradiz o número; quadro 0 que não é composição pronta; área morta; peça que ocupa menos de
 60% do quadro no momento de destaque; mais de 2 alvos de leitura ao mesmo tempo; som que não cai no evento da tela;
@@ -97,6 +111,8 @@ reescritos.)*
   em motion, juiz independente com ENTREGAR.
 - [ ] Specs: 1080×1920, 30 fps, áudio presente, duração dentro do limite do canal.
 - [ ] Áudio recodificado antes do envio.
+- [ ] Principal e leve decodificam inteiros, com imagem e som da mesma duração (`revisar.py decodifica`).
+- [ ] A mensagem de entrega afirma do som só o que foi medido; o resto vai como "não ouvido por mim".
 - [ ] Os itens de [`05-erros-que-ja-cometemos.md`](05-erros-que-ja-cometemos.md) que se aplicam a este formato.
 
 ## Prova antes do lote
