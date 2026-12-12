@@ -17,6 +17,14 @@ de uso responsável ou restrição comercial.
 **Nunca clone a voz de alguém sem autorização escrita dessa pessoa.** Mudar a frequência não resolve: a voz
 continua sendo dela.
 
+### Uma voz padrão por linha de vídeo
+
+Depois da rodada de amostras, **fixe a voz vencedora como padrão** de toda aquela linha de vídeo (mesma marca ou mesmo
+tipo de peça) e não reabra a escolha a cada vídeo. Compare as finalistas **dentro de um vídeo real**, inclusive a voz
+clonada contra a de catálogo quando as duas existirem: a própria pessoa nem sempre vence. Anote a ficha inteira (motor,
+voz, velocidade, volume) para qualquer sessão repetir igual. Um ajuste que já venceu essa prova: TTS de nuvem, voz
+masculina grave, 1,25x, cerca de -14 LUFS. A velocidade do padrão escolhido na prova vale sobre o 1,0 abaixo.
+
 ## Texto para a voz
 
 - Valor por extenso, sem vírgula de milhar: "nove mil trezentos e nove reais". Centavos como no varejo, sem a
@@ -63,3 +71,26 @@ ffmpeg -i in.mp4 -c:v copy -af "aresample=192000,alimiter=limit=0.79:attack=1:re
 - Grade da batida: a 120 bpm, viradas em múltiplos de 0,5 s; entradas grandes em compasso inteiro (2 s).
 - Música de terceiro nunca: biblioteca da própria plataforma ou música livre de licença comercial.
 - O template de motion já sintetiza trilha e efeitos em código ([`04-motion-e-templates.md`](04-motion-e-templates.md)).
+
+## Efeito que o motor não sintetiza: lumina-sfx
+
+Antes de sintetizar à mão um som novo ou de baixar outro de um banco, procure no
+[lumina-sfx](https://github.com/LuminaBench/lumina-sfx): milhares de efeitos editáveis feitos de gravações CC0,
+offline (impactos, interface, sci-fi, clima, água e fogo, veículos, objetos, animais). Licença dividida: código MIT;
+os sons podem entrar em vídeo comercial sem crédito obrigatório, mas **é proibido redistribuir o acervo** como pacote,
+banco de amostras, dataset ou skill. Por isso ele não vem neste repositório: baixe do original, numa pasta fora do git.
+
+```bash
+git clone https://github.com/LuminaBench/lumina-sfx .lumina-sfx && git -C .lumina-sfx checkout 81939e5   # v1.5.0, a que usamos
+cd .lumina-sfx   # Node 22.12+, sem rede
+node scripts/search.mjs --intent "glass shatter" --limit 3 --json    # busca em inglês
+node scripts/choose.mjs "title card lands" --clean                   # escolhe pelo que acontece na tela
+node scripts/remix.mjs window-glass-shatter --id vidro --format wav --dest ../meu-video
+```
+
+- Não use `npx skills add ... -g`: instala fora do projeto e sem versão fixada.
+- O WAV sai mono, 44,1 kHz e **baixo** (um vidro quebrando: -28 LUFS, pico -6 dBFS): ajuste o ganho na mistura e meça
+  com `revisar.py volume`, como todo som.
+- O JSON do `remix` traz o crédito de cada gravação (autor, link, CC0): guarde junto do som no projeto.
+- A busca usa vocabulário de jogo ("heavy drum hit" devolve tiro). Descreva o que se ouve ("cinematic boom impact",
+  "window glass shatter") e confira a duração antes de usar.

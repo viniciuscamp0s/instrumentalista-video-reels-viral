@@ -8,6 +8,8 @@ description: Narração de vídeo com voz própria, TTS local (Kokoro, Piper, Ch
 1. Leia `docs/06-narracao-e-som.md`.
 2. Escolha a voz pela régua: locutor comercial, grave, madura, ritmo rápido com ênfase nos momentos-chave. Rodada
    de amostras com contraste grande; quem decide é uma pessoa ouvindo.
+   Voz aprovada vira o padrão daquela linha de vídeo (motor, voz, velocidade, volume). Efeito sonoro que falta:
+   `lumina-sfx`, na mesma doc.
 3. Prepare o texto: valores por extenso sem vírgula de milhar, termo estrangeiro no original, dicionário de
    pronúncia da marca, blocos curtos.
 4. Gere, confira a duração e a transcrição de cada bloco, alinhe palavra a palavra (whisper) e ancore as cenas nas

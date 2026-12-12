@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12
+
+- **Voz padrão por linha de vídeo** (`docs/06`): escolher por comparação dentro de um vídeo real, fixar motor, voz,
+  velocidade e volume, e não reabrir a cada peça.
+- **Efeitos sonoros com o [lumina-sfx](https://github.com/LuminaBench/lumina-sfx)** (`docs/06`): quando usar, como
+  baixar e rodar, a licença dos sons e as armadilhas (volume baixo, busca em vocabulário de jogo).
+- **Retrospectiva do ano** (`docs/04`): tipos de cena de um vídeo feito de números, só com dado real. Gramática
+  adaptada do [wrap-anything](https://github.com/Butter-Creatives/wrap-anything) (MIT).
+
 ## 2026-12-07
 
 - **`revisar.py decodifica`**: decodifica o arquivo entregue inteiro e compara a duração da imagem com a do som. Pega

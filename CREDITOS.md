@@ -25,6 +25,8 @@ com autor e licença, e a instalação baixa de lá. Todo o mérito delas é de 
 | Motion 3D (integração) | `web3d-integration-patterns` | freshtechbro | [freshtechbro/claudedesignskills](https://github.com/freshtechbro/claudedesignskills) | MIT |
 | Render em HTML, motion, áudio, estúdio | `hyperframes`, `hyperframes-core`, `-animation`, `-audio`, `-cli`, `-creative`, `-keyframes`, `-registry`, `-studio` | HeyGen | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Apache-2.0 |
 | Mídia (trilha, efeito, voz, legenda, recorte) | `media-use` | HeyGen | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Apache-2.0 (alguns recursos dependem de conta e de material com licença própria, como efeitos do Pixabay) |
+| Efeito sonoro | `lumina-sfx` (efeitos editáveis de gravações CC0, offline; usado direto do original, nada do acervo vem aqui; `docs/06`) | LuminaBench | [LuminaBench/lumina-sfx](https://github.com/LuminaBench/lumina-sfx) | dividida: código MIT; sons pela Lumina Open Game Audio License 1.0 (uso comercial liberado, sem crédito obrigatório, proibido redistribuir o acervo) |
+| Motion (retrospectiva do ano) | `wrap-anything` (só a gramática das cenas, reescrita em `docs/04`; nenhum código copiado) | Butter | [Butter-Creatives/wrap-anything](https://github.com/Butter-Creatives/wrap-anything) | MIT |
 
 Se você é autor de uma delas e quer outra forma de crédito, abra uma issue.
 

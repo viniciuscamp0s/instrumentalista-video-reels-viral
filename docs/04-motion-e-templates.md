@@ -99,6 +99,26 @@ Para explicação em ilustração de linha (ícone que se desenha, esquema, pess
 - *(Técnica descrita a partir do [line-animation](https://github.com/0reki/line-animation). O repositório não tem
   licença: nada do código foi copiado, só a ideia, reescrita aqui.)*
 
+## Retrospectiva do ano (vídeo feito de números)
+
+Para o "nosso ano em números" de um cliente, de uma organização ou do próprio perfil (dezembro e aniversário de
+marca). O motor, a voz, a trilha e a régua continuam os mesmos; o que muda é a gramática das cenas.
+
+- **Dado primeiro, e só dado real:** o roteiro nasce da planilha ou do export (projetos entregues, clientes, leads,
+  eventos), com a fonte anotada no `roteiro.js`; número sem origem não entra.
+- **Tipos de cena**, cerca de 7 s cada e legível em até 10 s: **abertura** (o ano em tipografia grande, obrigatória);
+  **contagem** (um número só, contando, com o rótulo embaixo); **destaque** (uma foto ou peça em foco, com título e um
+  dado); **ranking** (top 3 a 5 entrando em sequência; pódio quando são 3); **perfil** (um rótulo que resume o ano,
+  como "o ano dos projetos grandes", com visual próprio); **curiosidade** (um achado do dado com uma frase leve
+  embaixo: "março sozinho fez o dobro dos outros meses"); **transição** (frase curta de passagem, tipografia mais
+  leve) e **fecho** (remix da abertura com a logo oficial, nunca o nome escrito).
+- Cena do domínio vale mais que cena genérica: mapa das cidades atendidas, calendário de quadradinhos dos dias com
+  atividade, um desenho do próprio negócio que se enche a cada mês.
+- As retrospectivas dos aplicativos famosos podem inspirar o ritmo e a gramática; marca, logo e paleta deles nunca
+  entram na sua peça.
+- *(Gramática adaptada do [wrap-anything](https://github.com/Butter-Creatives/wrap-anything), MIT, commit 2748015. O
+  motor p5.js dele não entrou: exporta sem áudio, e o nosso já sai em 1080×1920 com voz e trilha.)*
+
 ## Criar um template novo a partir de uma referência
 
 1. Baixe a referência ([`02-captura-por-link.md`](02-captura-por-link.md)) e faça a folha de quadros:

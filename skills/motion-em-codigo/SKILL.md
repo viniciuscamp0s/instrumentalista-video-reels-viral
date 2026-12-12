@@ -7,6 +7,7 @@ description: Vídeo em motion graphics feito 100% em código (canvas + Web Audio
 
 1. Leia `docs/04-motion-e-templates.md` (conceito de template, peças do motor, régua de qualidade, gravação de tela).
 2. Brief: sobre o quê, marca (logo oficial, cores e fontes do site ou manual), ação final exata, destino, duração.
+   Retrospectiva do ano ou vídeo de números: seção própria em `docs/04`, só com dado real.
 3. Comece do template: `node ferramentas/novo-video.mjs <pasta>`; reescreva só `roteiro.js` (identidade em
    `ID VISUAL`, tempos em `ROTEIRO`, sons em `EFEITOS`) e `cenas.js`.
 4. Prova curta antes do vídeo inteiro: `node render.mjs --ate 10`; quadros soltos com `--quadros`; faixas da
