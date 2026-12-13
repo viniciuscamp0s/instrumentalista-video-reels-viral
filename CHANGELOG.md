@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13
+
+- **Capa de todo vídeo** (`docs/03`, checklist em `docs/07`, skill de edição): régua da capa (imagem real, título curto,
+  logo, faixa que a grade do perfil mostra) e o gerador `ferramentas/capa.py`.
+
 ## 2026-12-12
 
 - **Voz padrão por linha de vídeo** (`docs/06`): escolher por comparação dentro de um vídeo real, fixar motor, voz,

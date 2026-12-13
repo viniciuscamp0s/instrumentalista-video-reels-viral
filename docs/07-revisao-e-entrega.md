@@ -109,6 +109,7 @@ reescritos.)*
 - [ ] Sem tempo congelado nem quadro escuro solto (`revisar.py parados`), sem quadro intruso (`revisar.py saltos`),
   ritmo de batidas dentro de 20% da referência modelada (`revisar.py ritmo --ref`);
   em motion, juiz independente com ENTREGAR.
+- [ ] Capa gerada ao lado do vídeo (imagem real, título curto, logo, tudo entre y 240 e 1680), conferida aberta.
 - [ ] Specs: 1080×1920, 30 fps, áudio presente, duração dentro do limite do canal.
 - [ ] Áudio recodificado antes do envio.
 - [ ] Principal e leve decodificam inteiros, com imagem e som da mesma duração (`revisar.py decodifica`).

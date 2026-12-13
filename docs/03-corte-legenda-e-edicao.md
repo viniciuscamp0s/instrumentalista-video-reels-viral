@@ -115,6 +115,22 @@ ffmpeg -i passo1.mp4 -i graficos.mov -i voz.wav -filter_complex "[0][1]overlay" 
   camadas, a tabela de cenas aprovada antes do código, quadros de teste antes do render, efeito sonoro em cada
   movimento, honestidade de dado) já estava neste método.)*
 
+## Capa de todo vídeo
+
+Todo vídeo que sai para alguém leva capa própria, gerada junto e usada como capa do Reel na hora de postar. Sem ela, a
+grade do perfil fica com um quadro qualquer do vídeo.
+
+- Imagem **real** (foto do trabalho ou quadro do próprio vídeo), nunca cena gerada por IA; o assunto inteiro e nítido.
+- Título de 2 a 4 linhas curtas, em palavra de senso comum, caixa alta, uma linha na cor clara da marca.
+- Local com pino quando houver; logo oficial clara no alto; degradê escuro só onde há texto.
+- Tudo dentro da faixa que a grade do perfil mostra (y 240 a 1680 em 1080×1920).
+- Sem emoji e sem dado inventado. Entrega em PNG e JPEG ao lado do vídeo (`<vídeo> - capa.jpg`).
+
+```bash
+python ferramentas/capa.py --imagem "video.mp4@4.2" --saida "video - capa.png" \
+  --linhas "PROJETO|FINALIZADO|HOJE" --destaque 3 --cor "#46C98C" --logo logo-clara.png --local "Bairro · Cidade"
+```
+
 ## Entrega
 
 | Versão | Tamanho | Qualidade |
