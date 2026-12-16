@@ -2,6 +2,23 @@
 
 > Revise o **MP4**, não a prévia. Os defeitos aparecem no arquivo final, ampliado, quadro a quadro.
 
+## Texto sobre texto: a máquina aponta, o olho decide
+
+**Comece por `node render.mjs --textos`** (no template de motion), que diz quais quadros olhar em vez de você
+adivinhar: mede a caixa de cada texto a cada 0,1 s do vídeo inteiro (cerca de 5 s para um vídeo de 30 s, sem IA),
+lista os momentos em que um texto cai sobre outro ou fica cortado pela borda e já dá o comando `--quadros` pronto.
+
+- É lista para olhar, não reprovação: texto de cena já coberta por outra também aparece. Olhe os quadros indicados
+  um a um.
+- Ele não mede texto desenhado em canvas auxiliar nem dentro do 3D (o resumo diz quantos ficaram de fora): as viradas
+  com esse tipo de texto seguem no olho.
+- Caso real: em 3 motions já revisados, 4 momentos acusados e 1 defeito de verdade (a frase seguinte entrava por cima
+  da anterior) que tinha passado na revisão.
+- `--passo` muda o intervalo da medida (padrão 0,1 s); `--ate` limita a um trecho do começo.
+
+*(Princípio do `readcheck` do [explainer-video](https://github.com/doorlessai/explainer-video), MIT; reescrito para
+este motor.)*
+
 ## As conferências (sem abrir editor)
 
 `ferramentas/revisar.py` (Python 3 + Pillow + FFmpeg):
@@ -19,8 +36,8 @@
 | `python ferramentas/revisar.py decodifica final.mp4` | decodifica o arquivo entregue inteiro e compara a duração da imagem com a do som |
 | `python ferramentas/revisar.py grade quadro.png` | grade numerada para medir posição de toque, texto, borrão |
 
-No template de motion: `node render.mjs --quadros 1,5.2,11` (PNGs soltos) e `--guia` (desenha as faixas que a
-interface do Reels cobre).
+No template de motion: `node render.mjs --quadros 1,5.2,11` (PNGs soltos) `--textos` (texto sobreposto ou
+cortado) e `--guia` (desenha as faixas que a interface do Reels cobre).
 
 `parados` mede o que o olho não pega numa folha de 1 quadro por segundo: trecho sem movimento (no máximo ~1 s
 parado a cada 30 s, nenhum acima de 0,6 s fora do cartão final) e um quadro solto muito mais escuro que os vizinhos

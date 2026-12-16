@@ -4,6 +4,7 @@
 //   node render.mjs --saida X.mp4          outro destino (a versão leve sai ao lado: X-leve.mp4)
 //   node render.mjs --ate 12.4             prova até 12,4 s -> _preview/prova-ate-12.4s.mp4
 //   node render.mjs --quadros 1,5.2,11     PNGs soltos -> _preview/quadro-<t>.png, para conferir
+//   node render.mjs --textos --passo 0.1   lista textos sobrepostos ou cortados pela borda
 //   node render.mjs --so-som               só a trilha -> _preview/trilha.wav, para medir o volume (com --normalizada sai igual à do vídeo final, -14 LUFS)
 //   node render.mjs --pedaco 0,350 --saida P1.mp4   só os quadros [0,350) -> vídeo mudo (sem trilha, sem versão leve);
 //                                          os pedaços se juntam com ferramentas/juntar-pedacos.sh (prova de 17/10/2026)
@@ -39,6 +40,8 @@ const FFMPEG = process.env.FFMPEG || 'ffmpeg';
 const FINAL = path.resolve(opcao('--saida') || path.join(AQUI, '..', path.basename(AQUI) + '.mp4'));
 const PREVIA = path.join(AQUI, '_preview');
 const ATE = opcao('--ate') ? parseFloat(opcao('--ate')) : null;
+const TEXTOS = args.includes('--textos');
+const PASSO = opcao('--passo') ? parseFloat(opcao('--passo')) : 0.1;
 const QUADROS = opcao('--quadros') ? opcao('--quadros').split(',').map(Number) : null;
 const GUIA = args.includes('--guia');
 const PEDACO = opcao('--pedaco') ? opcao('--pedaco').split(',').map(Number) : null;   // quadros [de, ate)
@@ -145,7 +148,7 @@ function rodar(bin, argumentos) {
 }
 
 async function main() {
-  fs.mkdirSync(PREVIA, { recursive: true });
+  if (TEXTOS && !(PASSO > 0)) throw new Error('--passo precisa ser um número maior que zero');
   const srv = await servidor();
   const url = `http://127.0.0.1:${srv.address().port}/${encodeURI(PAGINA)}?render=1${GUIA ? '&guia=1' : ''}${opcao('--param') ? '&' + opcao('--param') : ''}`;
   console.log('Abrindo o Chrome…');
@@ -164,6 +167,35 @@ async function main() {
       else await esperar(100);
     }
     console.log(`Página pronta em ${((Date.now() - abriu) / 1000).toFixed(1)} s`);
+
+    if (TEXTOS) {
+      const { INJETAR, conferir, agrupar } = await import('./textos.mjs');   // só aqui: projeto antigo sem o arquivo segue renderizando
+      await chrome.avaliar(INJETAR);
+      const inicio = Date.now(), porTempo = [];
+      let medidos = 0;
+      const dur = ATE ?? info.dur;
+      for (let i = 0; i * PASSO < dur; i++) {
+        const caixas = await chrome.avaliar(`__amostra(${(i * PASSO).toFixed(6)})`);
+        medidos += caixas.length;
+        porTempo.push(conferir(caixas, info.w, info.h));
+      }
+      const momentos = agrupar(porTempo, PASSO);
+      const tempo = t => t.toFixed(1).replace('.', ',');
+      for (const momento of momentos) {
+        const quando = momento.de === momento.ate ? `${tempo(momento.de)} s` : `${tempo(momento.de)}–${tempo(momento.ate)} s`;
+        const exemplos = momento.pares.slice(0, 3).map(([a, b]) => b === null ? JSON.stringify(a) : `${JSON.stringify(a)} × ${JSON.stringify(b)}`).join(', ');
+        const outros = momento.pares.length > 3 ? ` +${momento.pares.length - 3}` : '';
+        const tipo = momento.tipo === 'sobre' ? 'texto sobre texto' : 'texto cortado pela borda';
+        console.log(`  ${quando.padEnd(15)} ${tipo}: ${exemplos}${outros} (${(momento.razao * 100).toFixed(0)}%)`);
+      }
+      if (!momentos.length) console.log('Nenhum momento para olhar.');
+      const fora = await chrome.avaliar('window.__fora');
+      console.log(`${momentos.length} momento(s) para olhar · ${medidos} textos medidos · ${fora} em canvas auxiliar, não medidos · ${((Date.now() - inicio) / 1000).toFixed(1)} s`);
+      if (momentos.length) console.log(`node render.mjs --quadros ${momentos.slice(0, 12).map(m => ((m.de + m.ate) / 2).toFixed(2)).join(',')}`);
+      return;
+    }
+
+    fs.mkdirSync(PREVIA, { recursive: true });
 
     if (QUADROS) {
       recebe['/__png'] = (buf, q) => {

@@ -3,7 +3,7 @@
 //
 //   node ferramentas/novo-video.mjs <pasta-do-video>
 //
-// Copia o motor (nucleo.js, trilha.js, render.mjs, index.html, fontes) para a pasta.
+// Copia o motor (nucleo.js, trilha.js, render.mjs, textos.mjs, index.html, fontes) para a pasta.
 // NÃO sobrescreve roteiro.js, cenas.js nem _anexos/ (o que é do seu vídeo): se não existirem,
 // começa do exemplo. Melhorou o motor no template? Rode de novo para atualizar a pasta.
 import fs from 'node:fs';
@@ -15,7 +15,7 @@ if (!process.argv[2]) { console.error('uso: node ferramentas/novo-video.mjs <pas
 const destino = path.resolve(process.argv[2]);
 fs.mkdirSync(destino, { recursive: true });
 
-const MOTOR = ['nucleo.js', 'trilha.js', 'render.mjs', 'index.html'];
+const MOTOR = ['nucleo.js', 'trilha.js', 'render.mjs', 'textos.mjs', 'index.html'];
 const DO_VIDEO = ['roteiro.js', 'cenas.js'];
 
 for (const f of MOTOR) fs.copyFileSync(path.join(TEMPLATE, f), path.join(destino, f));

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-16
+
+- **`node render.mjs --textos`** (template de motion, `docs/07`, skill de motion): lista, em segundos e sem IA, os
+  momentos em que um texto cai sobre outro ou é cortado pela borda e dá o comando `--quadros` para olhar. Princípio do
+  [explainer-video](https://github.com/doorlessai/explainer-video) (MIT), reescrito para este motor.
+- O template deixa de criar a pasta `_preview/` quando o comando não grava prévia.
+
 ## 2026-12-13
 
 - **Capa de todo vídeo** (`docs/03`, checklist em `docs/07`, skill de edição): régua da capa (imagem real, título curto,

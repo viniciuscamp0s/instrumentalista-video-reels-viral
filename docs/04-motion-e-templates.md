@@ -31,6 +31,7 @@ com a logo e a chamada.
 node ferramentas/novo-video.mjs meu-video      # copia o motor + o exemplo para a pasta
 cd meu-video
 node render.mjs --quadros 1,5,11               # PNGs soltos em _preview/ para conferir
+node render.mjs --textos                       # onde um texto cai sobre outro ou é cortado (docs/07)
 node render.mjs --ate 6                        # prova curta em _preview/
 node render.mjs                                # MP4 final + versão leve
 ```
@@ -43,7 +44,8 @@ Prévia ao vivo: sirva a pasta (`npx serve` ou `python -m http.server`) e abra `
 | `cenas.js` | `desenharCenas(c, t)`: o desenho de cada cena, com as peças do motor; a ordem das chamadas é a ordem das camadas | **sim** |
 | `nucleo.js` | o motor: fundo com névoa e grão, texto palavra a palavra, destaque em degradê, cartão em 3D (WebGL), celular com gravação e toques, borrões de privacidade, logo, contadores | não |
 | `trilha.js` | motor de som: trilha por acordes e efeitos | não |
-| `render.mjs` | servidor local + Chrome sem janela + FFmpeg; `--ate`, `--quadros`, `--pedaco`, `--so-som`, `--guia` | não |
+| `render.mjs` | servidor local + Chrome sem janela + FFmpeg; `--ate`, `--quadros`, `--pedaco`, `--so-som`, `--guia`, `--textos` | não |
+| `textos.mjs` | mede a caixa de cada texto ao longo do vídeo e lista sobreposição e corte na borda (usado pelo `--textos`) | não |
 
 Melhoria no motor volta para o template, nunca fica só num projeto: assim o próximo vídeo começa de onde o
 último parou (rode `novo-video.mjs` de novo na pasta para atualizar o motor sem tocar no seu roteiro).

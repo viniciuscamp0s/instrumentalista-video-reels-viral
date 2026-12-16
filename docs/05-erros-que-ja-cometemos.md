@@ -75,6 +75,8 @@
   espaço e põe o número ou a headline no maior corpo possível.
 - **Título do painel não fica sobre outro elemento nem sob a legenda.** → Confira sobreposições nos quadros de
   cada virada.
+- **Sobreposição de texto passa pela revisão no olho.** Uma frase entrava por cima da anterior num motion já
+  revisado. → Rode `node render.mjs --textos` e olhe, um a um, os quadros que ele indica ([`07`](07-revisao-e-entrega.md)).
 - **Todo vídeo com fala aberta leva legenda dinâmica.** → Palavra a palavra, grupos de até 3, pop na entrada; a
   palavra falada acende; a de ênfase (número, dinheiro, termo-chave) troca de fonte e tamanho.
 - **Meça a tipografia contra a referência, não a olho.** Legenda saiu com o dobro do tamanho e fonte errada. →
