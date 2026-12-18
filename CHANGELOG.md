@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-18
+
+- **`revisar.py tom`** (`docs/07`): compara cor e contraste do seu vídeo ou arte com a referência modelada, em número
+  (preto, meio, branco, saturação, calor das sombras e das luzes) e diz só o que está longe. Compare cenas do mesmo
+  tipo e leia como indicação, não reprovação. Entra no checklist de entrega. Princípio do
+  [threejs-cinematic-skill](https://github.com/michaelheina/threejs-cinematic-skill-for-agents) (MIT), reescrito.
+
 ## 2026-12-16
 
 - **`node render.mjs --textos`** (template de motion, `docs/07`, skill de motion): lista, em segundos e sem IA, os

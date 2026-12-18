@@ -33,6 +33,7 @@ este motor.)*
 | `python ferramentas/revisar.py parados final.mp4` | tempo congelado (trecho sem movimento) e quadro escuro solto numa troca de cena |
 | `python ferramentas/revisar.py saltos final.mp4` | 1 ou 2 quadros intrusos (quadro velho ou de outra cena que o render pôs fora do lugar) |
 | `python ferramentas/revisar.py ritmo final.mp4 --ref referencia.mp4` | batidas visuais contra o vídeo de referência que o modelo copia, e vãos sem batida |
+| `python ferramentas/revisar.py tom final.mp4 --ref referencia.mp4` | cor e contraste contra a referência modelada (vale para imagem também) |
 | `python ferramentas/revisar.py decodifica final.mp4` | decodifica o arquivo entregue inteiro e compara a duração da imagem com a do som |
 | `python ferramentas/revisar.py grade quadro.png` | grade numerada para medir posição de toque, texto, borrão |
 
@@ -44,6 +45,18 @@ parado a cada 30 s, nenhum acima de 0,6 s fora do cartão final) e um quadro sol
 (piscada preta numa troca de cena). Num caso real do motion-video-kit, 10 de 36 s estavam congelados e nenhuma
 conferência de quem construiu acusou. Ajustes: `--limiar` (sensibilidade, padrão 0.35), `--cta` (segundos do cartão
 final que podem ficar parados, padrão 2.5).
+
+`tom` troca o "parece mais lavado que a referência" por número: preto (p1), meio (p50), branco (p99), saturação e o
+quente ou frio das sombras e das luzes, do seu vídeo ou arte contra a referência, e diz só o que está longe. **Compare
+cena do mesmo tipo** (dia com dia, sem cartão nem tela de impacto) com `--de/--ate` e `--ref-de/--ref-ate`: a noite da
+referência puxa o meio para baixo e acusa à toa. O que fazer com o aviso: preto lavado pede ponto preto mais baixo,
+nunca mais contraste geral; tudo amarelado pede calor só nas luzes com sombra fria, nunca filtro quente na imagem
+inteira; ao fechar a sombra, confira de novo o meio, que afunda junto. É indicação para olhar, não reprovação: a cor da
+marca pode afastar a medida de propósito. No teste, 4 vídeos 3D contra um reel modelado levaram cerca de 10 s por
+comparação, e um deles saiu com a sombra fechada (preto 4 contra 20, dia com dia). As tolerâncias vêm da variação entre
+as duas metades de 4 reels da referência. *(Princípio do
+[threejs-cinematic-skill](https://github.com/michaelheina/threejs-cinematic-skill-for-agents), MIT, reescrito sem código
+dele. Para cena 3D realista, com nuvem, céu e lente de cinema, leia as `references/` dele antes de construir.)*
 
 `saltos` acha o quadro que o render pôs fora do lugar: ele entra e sai com diferença grande e o quadro de antes é
 igual ao de depois. Corte seco não acusa (o que vem depois continua diferente do anterior); clarão planejado que volta
@@ -124,7 +137,8 @@ reescritos.)*
 - [ ] Fala aberta sem música por cima; música só livre ou da biblioteca da plataforma.
 - [ ] Ouviu o fim do arquivo.
 - [ ] Sem tempo congelado nem quadro escuro solto (`revisar.py parados`), sem quadro intruso (`revisar.py saltos`),
-  ritmo de batidas dentro de 20% da referência modelada (`revisar.py ritmo --ref`);
+  ritmo de batidas dentro de 20% da referência modelada (`revisar.py ritmo --ref`), cor e contraste conferidos contra
+  ela (`revisar.py tom --ref`);
   em motion, juiz independente com ENTREGAR.
 - [ ] Capa gerada ao lado do vídeo (imagem real, título curto, logo, tudo entre y 240 e 1680), conferida aberta.
 - [ ] Specs: 1080×1920, 30 fps, áudio presente, duração dentro do limite do canal.

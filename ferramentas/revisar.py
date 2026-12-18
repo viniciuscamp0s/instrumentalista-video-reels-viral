@@ -23,6 +23,9 @@ Cada subcomando existe porque pegou um defeito real num vídeo real.
   decodifica <video> [--tol 0.1]                decodifica o arquivo entregue inteiro e compara a duração da imagem
                                                 com a do som (arquivo truncado, pacote corrompido, descompasso no fim)
                                                 (princípio do make-the-film, JamesDimachkie, Apache-2.0; reescrito)
+  tom     <video|imagem> --ref <referência>     cor e contraste contra a referência modelada: preto, meio, branco,
+                                                saturação e o quente/frio das sombras e das luzes
+                                                (princípio do threejs-cinematic-skill, michaelheina, MIT; reescrito)
 
 Precisa de ffmpeg/ffprobe no PATH e de Pillow.
 """
@@ -35,7 +38,7 @@ import subprocess
 import sys
 import tempfile
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageStat
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -389,6 +392,80 @@ def cmd_ritmo(a):
     print("  ALERTA: " + "; ".join(alertas) if alertas else "  ok")
 
 
+# --------------------------------------------------------------------- tom
+IMAGENS = (".png", ".jpg", ".jpeg", ".webp")
+# (chave, nome, diferença que acusa, se ficou acima da referência, se ficou abaixo)
+MEDIDAS_TOM = [
+    ("p1", "preto (p1)", 15, "preto lavado: desça o ponto preto", "sombra fechada: abra as sombras"),
+    ("p50", "meio (p50)", 25, "imagem mais clara", "imagem mais escura"),
+    ("p99", "branco (p99)", 20, "luz mais estourada", "luz apagada: abra os claros"),
+    ("sat", "saturação %", 10, "cor mais forte", "cor mais morta"),
+    ("frio_sombra", "sombra R-B", 15, "sombra mais quente", "sombra mais fria"),
+    ("quente_luz", "luz R-B", 15, "luz mais quente", "luz mais fria"),
+]
+
+
+def medir_tom(imagens):
+    """Percentis de luma (0-255), saturação média (%) e R-B médio das sombras e das luzes, no conjunto dos quadros."""
+    hist, sat, n = [0] * 256, 0.0, 0
+    faixas = {"frio_sombra": [0.0, 0], "quente_luz": [0.0, 0]}
+    for im in imagens:
+        im = im.convert("RGB")
+        luma = im.convert("L")
+        h = luma.histogram()
+        hist = [x + y for x, y in zip(hist, h)]
+        sat += ImageStat.Stat(im.convert("HSV")).sum[1]
+        n += im.width * im.height
+        for chave, dentro in (("frio_sombra", lambda v: 255 if v < 64 else 0), ("quente_luz", lambda v: 255 if v > 178 else 0)):
+            s = ImageStat.Stat(im, luma.point(dentro))
+            if s.count[0]:
+                faixas[chave][0] += s.sum[0] - s.sum[2]
+                faixas[chave][1] += s.count[0]
+    r, soma, alvo = {}, 0, [("p1", 0.01), ("p50", 0.50), ("p99", 0.99)]
+    for v, q in enumerate(hist):
+        soma += q
+        while alvo and soma >= alvo[0][1] * n:
+            r[alvo.pop(0)[0]] = v
+    r["sat"] = sat / n / 2.55
+    for chave, (s, q) in faixas.items():
+        r[chave] = s / q if q >= 0.005 * n else None   # faixa com menos de 0,5% dos pixels não diz nada
+    return r
+
+
+def comparar_tom(meu, ref):
+    """Lista de (nome, meu, ref, aviso ou vazio)."""
+    linhas = []
+    for chave, nome, tol, acima, abaixo in MEDIDAS_TOM:
+        x, y = meu[chave], ref[chave]
+        aviso = "" if x is None or y is None or abs(x - y) <= tol else (acima if x > y else abaixo)
+        linhas.append((nome, x, y, aviso))
+    return linhas
+
+
+def _quadros_tom(arq, de=0, ate=None):
+    if arq.lower().endswith(IMAGENS):
+        im = Image.open(arq).convert("RGB")
+        im.thumbnail((320, 320))
+        return [im]
+    with tempfile.TemporaryDirectory() as d:
+        corte = (["-ss", str(de)] if de else []) + (["-t", str(ate - de)] if ate else [])
+        rodar(["ffmpeg", "-v", "error", "-y", *corte, "-i", arq, "-vf", "fps=2,scale=180:-2", os.path.join(d, "q%05d.png")])
+        return [Image.open(os.path.join(d, f)).convert("RGB") for f in sorted(os.listdir(d))]
+
+
+def cmd_tom(a):
+    meus, refs = _quadros_tom(a.video, a.de, a.ate), _quadros_tom(a.ref, a.ref_de, a.ref_ate)
+    if not meus or not refs:
+        sys.exit("nenhum quadro lido (confira --de/--ate)")
+    linhas = comparar_tom(medir_tom(meus), medir_tom(refs))
+    print(f"{a.video} ({len(meus)} quadros) contra {a.ref} ({len(refs)} quadros)")
+    for nome, x, y, aviso in linhas:
+        f = lambda v: "   -" if v is None else f"{v:4.0f}"
+        print(f"  {nome:<14} meu {f(x)} · ref {f(y)}{'   <- ' + aviso if aviso else ''}")
+    n = sum(1 for l in linhas if l[3])
+    print(f"  {n} medida(s) longe da referência" if n else "  cor e contraste dentro da referência")
+
+
 # --------------------------------------------------------------------- decodifica
 def cmd_decodifica(a):
     """O ffprobe lê só o cabeçalho: MP4 truncado ou com pacote corrompido passa no specs e trava no celular.
@@ -446,11 +523,14 @@ def main():
     x.add_argument("--sep", type=float, default=0.5); x.add_argument("--vao", type=float, default=3.0)
     x.add_argument("--min", type=float, default=1.0); x.add_argument("--max", type=float, default=1.5)
     x.add_argument("--tol", type=float, default=0.2); x.add_argument("--cta", type=float, default=2.5)
+    x = s.add_parser("tom"); x.add_argument("video"); x.add_argument("--ref", required=True)
+    x.add_argument("--de", type=float, default=0); x.add_argument("--ate", type=float)
+    x.add_argument("--ref-de", type=float, default=0); x.add_argument("--ref-ate", type=float)
     x = s.add_parser("decodifica"); x.add_argument("video"); x.add_argument("--tol", type=float, default=0.1)
     a = p.parse_args()
     {"specs": cmd_specs, "folha": cmd_folha, "volume": cmd_volume, "recorte": cmd_recorte, "vaos": cmd_vaos,
      "pixel": cmd_pixel, "grade": cmd_grade, "cor": cmd_cor, "juntar": cmd_juntar, "parados": cmd_parados,
-     "saltos": cmd_saltos, "ritmo": cmd_ritmo, "decodifica": cmd_decodifica}[a.cmd](a)
+     "saltos": cmd_saltos, "ritmo": cmd_ritmo, "decodifica": cmd_decodifica, "tom": cmd_tom}[a.cmd](a)
 
 
 if __name__ == "__main__":
